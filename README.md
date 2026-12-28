@@ -47,7 +47,7 @@ odoo-role-ui-demo/
 
 ## Quick Start
 
-1. Configure your Odoo connection and files via environment variables (or `docker-compose.yml`):
+### 1. Configure your Odoo connection and files via environment variables (or `docker-compose.yml`):
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
@@ -57,13 +57,20 @@ odoo-role-ui-demo/
 | `ROLES_FILE` | `/custom/roles.json` | Path to mounted JSON roles file |
 | `PORT` | `8098` | HTTP listen port |
 
-2. Start the portal with Docker Compose:
+### 2. Start the portal with Docker Compose:
 
 ```bash
 docker compose up -d --build portal
 ```
+### 3. Initialize Odoo database and demo data (first run only)
 
-3. Open `http://localhost:8098` and log in with any valid Odoo user.
+Because `docker-compose.yml` starts PostgreSQL with only the system `postgres` database, the `odoo` database must be created through Odoo's web UI first:
+
+1. Open `http://localhost:8069` in your browser.
+2. Create a database named **`odoo`** (check the **`Demo data`** box so sample invoices and partners are loaded).
+3. In **Apps**, activate **Invoicing**.
+
+### 4. Open `http://localhost:8098` and log in with any valid Odoo user.
 
 ### Testing Live Role & Rule Changes
 
