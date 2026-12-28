@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in — Odoo Role UI</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.08); width: 340px; }
+    h1 { font-size: 1.25rem; margin: 0 0 1rem; }
+    label { display: block; font-size: .9rem; margin: .75rem 0 .25rem; }
+    input { width: 100%; box-sizing: border-box; padding: .5rem; border: 1px solid #cbd5e1; border-radius: 4px; }
+    button { margin-top: 1.25rem; width: 100%; padding: .6rem; background: #0f172a; color: #fff; border: 0; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .err { color: #b91c1c; font-size: .85rem; margin-bottom: .75rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sign in with Odoo</h1>
+    {{if .Error}}<div class="err">{{.Error}}</div>{{end}}
+    <form method="post" action="/login">
+      <label>Email / Login</label>
+      <input name="login" required autofocus>
+      <label>Password</label>
+      <input name="password" type="password" required>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+  <meta charset="utf-8">
+  <title>{{t .Lang "app_title"}} — {{.Role.Label}}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 1.5rem; color: #0f172a; }
+    .wrap { max-width: 1120px; margin: 0 auto; background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: .75rem; margin-bottom: 1rem; }
+    .badge { font-size: .75rem; background: #e0f2fe; color: #0369a1; padding: .2rem .5rem; border-radius: 4px; margin-left: .5rem; }
+    .badge-role { background: #f1f5f9; color: #334155; }
+    .rule-tag { display: inline-block; font-size: .7rem; background: #f1f5f9; color: #475569; padding: .1rem .35rem; border-radius: 3px; margin-left: .25rem; }
+    .langs a { margin-right: .5rem; text-decoration: none; color: #475569; font-size: .9rem; }
+    .langs a.active { font-weight: 700; color: #0f172a; }
+    .tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; }
+    .tab-btn { padding: .5rem 1rem; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: .55rem .5rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .late { color: #b91c1c; font-weight: 600; }
+    .btn { display: inline-block; padding: .45rem .9rem; background: #0f172a; color: #fff; text-decoration: none; border-radius: 4px; border: 0; cursor: pointer; font-size: .85rem; }
+    .btn-sec { background: #e2e8f0; color: #0f172a; }
+    .st-exact { color: #15803d; font-weight: 600; }
+    .st-tolerance { color: #a16207; font-weight: 600; }
+    .st-partial, .st-not_found { color: #b91c1c; font-weight: 600; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    /* Print modal popup */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 8px;
+      padding: 1.75rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,.2);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: .75rem;
+      margin-bottom: 1rem;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.25rem; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: .5rem;
+      margin-top: 1.5rem;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap { display: none !important; }
+      .modal-backdrop {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+      }
+      .modal {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <strong>{{t .Lang "app_title"}}</strong>
+        <span class="badge">{{t .Lang "rules_badge"}}</span>
+        <span class="badge badge-role">{{.Role.Label}}</span>
+      </div>
+      <div class="langs">
+        <a href="/?lang=en" {{if eq .Lang "en"}}class="active"{{end}}>EN</a>
+        <a href="/?lang=uk" {{if eq .Lang "uk"}}class="active"{{end}}>UA</a>
+        <a href="/?lang=es" {{if eq .Lang "es"}}class="active"{{end}}>ES</a>
+        <span style="margin:0 .5rem;color:#cbd5e1">|</span>
+        <span>{{.User.Name}} (UID {{.User.UID}})</span>
+        <a href="/logout" style="margin-left:.75rem">{{t .Lang "logout"}}</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      {{if has .Role.Tabs "invoices"}}
+      <button class="tab-btn {{if eq .Tab "invoices"}}active{{end}}" onclick="showTab('invoices', this)">{{t .Lang "tab_invoices"}}</button>
+      {{end}}
+      {{if has .Role.Tabs "import"}}
+      <button class="tab-btn {{if eq .Tab "import"}}active{{end}}" onclick="showTab('import', this)">{{t .Lang "tab_import"}}</button>
+      {{end}}
+      {{if has .Role.Tabs "export"}}
+      <button class="tab-btn" onclick="showTab('export', this)">{{t .Lang "tab_export"}}</button>
+      {{end}}
+    </div>
+
+    {{if has .Role.Tabs "invoices"}}
+    <div id="pane-invoices" class="pane {{if eq .Tab "invoices"}}active{{end}}">
+      <table>
+        <thead>
+          <tr>
+            {{if has .Role.Columns "name"}}<th>{{t .Lang "col_number"}}</th>{{end}}
+            {{if has .Role.Columns "partner"}}<th>{{t .Lang "col_customer"}}</th>{{end}}
+            {{if has .Role.Columns "date"}}<th>{{t .Lang "col_date"}}</th>{{end}}
+            {{if has .Role.Columns "due_date"}}<th>{{t .Lang "col_due"}}</th>{{end}}
+            {{if has .Role.Columns "amount_total"}}<th class="num">{{t .Lang "col_total"}}</th>{{end}}
+            {{if has .Role.Columns "days_late"}}<th class="num">{{t .Lang "col_days_late"}}</th>{{end}}
+            {{if has .Role.Columns "penalty"}}<th class="num">{{t .Lang "col_penalty"}}</th>{{end}}
+            {{if has .Role.Columns "payable"}}<th class="num">{{t .Lang "col_payable"}}</th>{{end}}
+            {{if has .Role.Actions "print"}}<th>{{t .Lang "col_action"}}</th>{{end}}
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Invoices}}
+          <tr>
+            {{if has $.Role.Columns "name"}}<td><strong>{{.Name}}</strong></td>{{end}}
+            {{if has $.Role.Columns "partner"}}<td>{{.Partner}}</td>{{end}}
+            {{if has $.Role.Columns "date"}}<td>{{.Date}}</td>{{end}}
+            {{if has $.Role.Columns "due_date"}}<td>{{.DueDate}}</td>{{end}}
+            {{if has $.Role.Columns "amount_total"}}<td class="num">{{f2 .AmountTot}}</td>{{end}}
+            {{if has $.Role.Columns "days_late"}}<td class="num {{if gt .DaysLate 0}}late{{end}}">{{.DaysLate}}</td>{{end}}
+            {{if has $.Role.Columns "penalty"}}
+            <td class="num {{if gt .Penalty 0.0}}late{{end}}">
+              {{f2 .Penalty}}
+              {{if .RuleLabel}}<span class="rule-tag">{{.RuleLabel}}</span>{{end}}
+            </td>
+            {{end}}
+            {{if has $.Role.Columns "payable"}}<td class="num"><strong>{{f2 .Payable}}</strong></td>{{end}}
+            {{if has $.Role.Actions "print"}}
+            <td>
+              <button class="btn btn-sec"
+                type="button"
+                onclick="openPrintModal(this)"
+                data-name="{{.Name}}"
+                data-partner="{{.Partner}}"
+                data-date="{{.Date}}"
+                data-due="{{.DueDate}}"
+                data-total="{{f2 .AmountTot}}"
+                data-amt-due="{{f2 .AmountDue}}"
+                data-days-late="{{.DaysLate}}"
+                data-penalty="{{f2 .Penalty}}"
+                data-payable="{{f2 .Payable}}">
+                {{t $.Lang "print_btn"}}
+              </button>
+            </td>
+            {{end}}
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{end}}
+
+    {{if has .Role.Tabs "import"}}
+    <div id="pane-import" class="pane {{if eq .Tab "import"}}active{{end}}">
+      <p>{{t .Lang "import_hint"}}</p>
+      <form method="post" action="/import" enctype="multipart/form-data" style="margin-bottom:1.25rem;display:flex;gap:.5rem;align-items:center;">
+        <input type="file" name="xlsx" accept=".xlsx" required>
+        <button class="btn" type="submit">{{t .Lang "import_btn"}}</button>
+        <a class="btn btn-sec" href="/sample.xlsx">{{t .Lang "sample_btn"}}</a>
+      </form>
+      {{if .Reconcile}}
+      <table>
+        <thead>
+          <tr>
+            <th>{{t .Lang "col_number"}}</th>
+            <th>{{t .Lang "col_customer"}}</th>
+            <th class="num">Excel Amount</th>
+            <th class="num">{{t .Lang "col_due_amt"}}</th>
+            <th class="num">Diff</th>
+            <th>{{t .Lang "col_status"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Reconcile}}
+          <tr>
+            <td><strong>{{.InvoiceNo}}</strong></td>
+            <td>{{.Partner}}</td>
+            <td class="num">{{f2 .LineAmt}}</td>
+            <td class="num">{{f2 .OdooDue}}</td>
+            <td class="num">{{f2 .Diff}}</td>
+            <td class="st-{{.Status}}">
+              {{if eq .Status "exact"}}{{t $.Lang "status_exact"}}
+              {{else if eq .Status "tolerance"}}{{t $.Lang "status_tolerance"}}
+              {{else if eq .Status "partial"}}{{t $.Lang "status_partial"}}
+              {{else}}{{t $.Lang "status_not_found"}}{{end}}
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{end}}
+    </div>
+    {{end}}
+
+    {{if has .Role.Tabs "export"}}
+    <div id="pane-export" class="pane">
+      <p>{{t .Lang "export_hint"}}</p>
+      <a class="btn" href="/export.xlsx">{{t .Lang "export_btn"}}</a>
+    </div>
+    {{end}}
+  </div>
+
+  {{if has .Role.Actions "print"}}
+  <!-- Print Popup Modal -->
+  <div id="printModal" class="modal-backdrop" onclick="if (event.target === this) closePrintModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="pm-name"></h2>
+        <button class="btn btn-sec no-print" type="button" onclick="closePrintModal()">✕</button>
+      </div>
+      <p><strong>{{t .Lang "col_customer"}}:</strong> <span id="pm-partner"></span></p>
+      <p><strong>{{t .Lang "col_date"}}:</strong> <span id="pm-date"></span> | <strong>{{t .Lang "col_due"}}:</strong> <span id="pm-due"></span></p>
+      <table>
+        <tr><td>{{t .Lang "col_total"}}</td><td class="num" id="pm-total"></td></tr>
+        <tr><td>{{t .Lang "col_due_amt"}}</td><td class="num" id="pm-amt-due"></td></tr>
+        <tr><td>{{t .Lang "col_days_late"}}</td><td class="num" id="pm-days-late"></td></tr>
+        <tr><td>{{t .Lang "col_penalty"}}</td><td class="num" id="pm-penalty"></td></tr>
+        <tr><td><strong>{{t .Lang "col_payable"}}</strong></td><td class="num"><strong id="pm-payable"></strong></td></tr>
+      </table>
+      <div class="modal-actions no-print">
+        <button class="btn btn-sec" type="button" onclick="closePrintModal()">Close</button>
+        <button class="btn" type="button" onclick="window.print()">{{t .Lang "print_btn"}}</button>
+      </div>
+    </div>
+  </div>
+  {{end}}
+
+  <script>
+    function showTab(name, btn) {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const pane = document.getElementById('pane-' + name);
+      if (pane) pane.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function openPrintModal(btn) {
+      const d = btn.dataset;
+      document.getElementById('pm-name').textContent = d.name;
+      document.getElementById('pm-partner').textContent = d.partner;
+      document.getElementById('pm-date').textContent = d.date;
+      document.getElementById('pm-due').textContent = d.due;
+      document.getElementById('pm-total').textContent = d.total;
+      document.getElementById('pm-amt-due').textContent = d.amtDue;
+      document.getElementById('pm-days-late').textContent = d.daysLate;
+      document.getElementById('pm-penalty').textContent = d.penalty;
+      document.getElementById('pm-payable').textContent = d.payable;
+      document.getElementById('printModal').classList.add('open');
+    }
+
+    function closePrintModal() {
+      const m = document.getElementById('printModal');
+      if (m) m.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePrintModal();
+    });
+  </script>
+</body>
+</html>

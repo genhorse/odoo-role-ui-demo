@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+  <meta charset="utf-8">
+  <title>{{.Inv.Name}}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #0f172a; }
+    .box { max-width: 680px; margin: 0 auto; border: 1px solid #cbd5e1; padding: 2rem; }
+    h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    td { padding: .6rem 0; border-bottom: 1px solid #e2e8f0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    @media print { .no-print { display: none; } .box { border: 0; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h1>{{.Inv.Name}}</h1>
+      <button class="no-print" onclick="window.print()">{{t .Lang "print_btn"}}</button>
+    </div>
+    <p><strong>{{t .Lang "col_customer"}}:</strong> {{.Inv.Partner}}</p>
+    <p><strong>{{t .Lang "col_date"}}:</strong> {{.Inv.Date}} | <strong>{{t .Lang "col_due"}}:</strong> {{.Inv.DueDate}}</p>
+    <table>
+      <tr><td>{{t .Lang "col_total"}}</td><td class="num">{{f2 .Inv.AmountTot}}</td></tr>
+      <tr><td>{{t .Lang "col_due_amt"}}</td><td class="num">{{f2 .Inv.AmountDue}}</td></tr>
+      <tr><td>{{t .Lang "col_days_late"}}</td><td class="num">{{.Inv.DaysLate}}</td></tr>
+      <tr><td>{{t .Lang "col_penalty"}}</td><td class="num">{{f2 .Inv.Penalty}}</td></tr>
+      <tr><td><strong>{{t .Lang "col_payable"}}</strong></td><td class="num"><strong>{{f2 .Inv.Payable}}</strong></td></tr>
+    </table>
+  </div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "default_role": "accountant",
+  "users": {
+    "volobuev@demo.local": "accountant",
+    "manager@demo.local": "manager"
+  },
+  "roles": {
+    "accountant": {
+      "label": "Account Desk",
+      "tabs": ["invoices", "import", "export"],
+      "columns": ["name", "partner", "date", "due_date", "amount_total", "days_late", "penalty", "payable"],
+      "actions": ["print"]
+    },
+    "manager": {
+      "label": "Manager View",
+      "tabs": ["invoices"],
+      "columns": ["name", "partner", "date", "due_date", "days_late", "payable"],
+      "actions": []
+    }
+  }
+}
