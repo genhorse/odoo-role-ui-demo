@@ -7,6 +7,10 @@ Instead of rewriting Odoo Python/OWL modules for every customer tweak, this port
 - **`custom/roles.json`** — who sees what (tabs, columns, actions, and strict allowlist or fallback role).
 - **`custom/rules.js`** — how things are calculated (date-versioned penalty rules, Excel bank statement tolerances) running inside a sandboxed `goja` JS runtime with a 150 ms timeout.
 
+![Account Desk full view](docs/account-desk.png)
+
+![Manager read-only view](docs/manager-view.png)
+
 ## Why This Architecture?
 
 - **Odoo stays the source of truth:** Users sign in via `/web/session/authenticate`. No hardcoded admin API keys; Odoo enforces its own access rights and record rules.
@@ -34,6 +38,9 @@ Instead of rewriting Odoo Python/OWL modules for every customer tweak, this port
 ```text
 odoo-role-ui-demo/
 ├── docker-compose.yml
+├── docs/
+│   ├── account-desk.png
+│   └── manager-view.png
 ├── custom/
 │   ├── roles.json          # Role definitions, tabs, columns, actions, user mapping
 │   └── rules.js            # Sandboxed JS rules (date-versioned penalties, Excel matching)
@@ -47,7 +54,8 @@ odoo-role-ui-demo/
 
 ## Quick Start
 
-### 1. Configure your Odoo connection and files via environment variables (or `docker-compose.yml`):
+### 1. Configure environment variables
+Adjust your Odoo connection and file paths via environment variables (or directly in `docker-compose.yml`):
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
@@ -57,25 +65,29 @@ odoo-role-ui-demo/
 | `ROLES_FILE` | `/custom/roles.json` | Path to mounted JSON roles file |
 | `PORT` | `8098` | HTTP listen port |
 
-### 2. Start the portal with Docker Compose:
-
+### 2. Start the stack
 ```bash
 docker compose up -d --build portal
 ```
-### 3. Initialize Odoo database and demo data (first run only)
 
+### 3. Initialize Odoo database and demo data (first run only)
 Because `docker-compose.yml` starts PostgreSQL with only the system `postgres` database, the `odoo` database must be created through Odoo's web UI first:
 
 1. Open `http://localhost:8069` in your browser.
 2. Create a database named **`odoo`** (check the **`Demo data`** box so sample invoices and partners are loaded).
 3. In **Apps**, activate **Invoicing**.
 
-### 4. Open `http://localhost:8098` and log in with any valid Odoo user.
+### 4. Open the portal
+Open `http://localhost:8098` and log in with any valid Odoo user.
 
-### Testing Live Role & Rule Changes
-
+### 5. Test live role & rule changes
 - Open `custom/roles.json` and switch `"default_role"` between `"accountant"` and `"manager"`, then press **F5** in the browser—tabs, columns, and the Print action update immediately.
 - Edit rates or `graceDays` in `custom/rules.js` and refresh—penalties recalculate on the fly without restarting the container.
+
+## Configuration
+
+- `custom/roles.json` — defines `default_role`, user-to-role mapping (`users`), and allowed `tabs`, `columns`, and `actions` per role.
+- `custom/rules.js` — defines `RULES_BY_DATE`, `calcPenalty`, and `matchBankLine` executed inside `goja`.
 
 ## Deployment Notes (Dev / Staging / Prod)
 
@@ -84,7 +96,21 @@ This portal runs as a single static Go binary (`CGO_ENABLED=0`) alongside Odoo, 
 - **Single VPS (multi-client Docker):** run one `portal` container per client inside the existing `docker-compose.yml`, routed by subdomain with its own mounted `/custom` folder (`roles.json`, `rules.js`).
 - **Dedicated VPS per client:** keep `/custom` in the client's Git repo. Test rule and role changes on staging, then run `git pull` in production—no container rebuild or Odoo restart needed.
 
-Need help adapting this architecture, mapping Odoo access groups, or planning a clean Dev → Prod rollout for your clients? Reach out via LinkedIn or email.
+## Clean Up
+
+To stop and remove containers, networks, and demo database volumes:
+
+```bash
+docker compose down -v --rmi local
+```
+
+## Contact
+
+Need help adapting this architecture, mapping Odoo access groups, or planning a clean Dev → Prod rollout for your clients?
+
+- **Email:** [gennadiy.konev@gmail.com](mailto:gennadiy.konev@gmail.com)
+- **LinkedIn:** [linkedin.com/in/gennadiy-konev](https://www.linkedin.com/in/gennadiy-konev/)
+- **Articles (Medium):** [medium.com/@gennadiy.konev](https://medium.com/@gennadiy.konev)
 
 ## License
 
